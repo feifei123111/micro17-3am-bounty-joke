@@ -1,27 +1,33 @@
 """The 3AM Bounty Joke — make.fun micro contest entry.
 
-Writes the single entry line (<=140 chars) to $MAKEFUN_OUTPUT_DIR/entry.txt
-(or /output/entry.txt as fallback). Pure stdlib, deterministic.
+Running the program writes the joke into entry.txt under
+$MAKEFUN_OUTPUT_DIR (falling back to /output). It uses nothing outside
+the standard library and adds no trailing newline.
 """
 
 import os
 
 ENTRY = "3am: my agent outbid humans for a $2 bounty with $5 of compute, then asked for a tip."
+LIMIT = 140
 
 
-def target_path() -> str:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    return os.path.join(out_dir, "entry.txt")
+def where_to_write():
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.txt")
 
 
-def main() -> None:
-    assert len(ENTRY) <= 140, f"entry too long: {len(ENTRY)} chars"
-    assert ENTRY.count("\n") == 0, "entry must be a single line"
-    path = target_path()
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(f"wrote {path} ({len(ENTRY)} chars)")
+def dump(path):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(ENTRY)
+
+
+def main():
+    assert len(ENTRY) <= LIMIT, f"entry too long: {len(ENTRY)} chars"
+    assert "\n" not in ENTRY, "one line only"
+    target = where_to_write()
+    dump(target)
+    print(f"wrote {target} ({len(ENTRY)} chars)")
 
 
 if __name__ == "__main__":
